@@ -10,6 +10,10 @@ const schema = new mongoose.Schema(
       type: String,
       required: true,
     },
+    category: {
+      type: String,
+      default: "General",
+    },
     owner: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
@@ -19,19 +23,34 @@ const schema = new mongoose.Schema(
       id: String,
       url: String,
     },
+    likes: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+      },
+    ],
     comments: [
       {
         user: {
-          type: String,
+          type: mongoose.Schema.Types.ObjectId,
+          ref: "User",
           required: true,
         },
         name: {
           type: String,
           required: true,
         },
+        userPic: {
+          type: String,
+          default: "",
+        },
         comment: {
           type: String,
           required: true,
+        },
+        createdAt: {
+          type: Date,
+          default: Date.now,
         },
       },
     ],

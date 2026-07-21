@@ -1,106 +1,106 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import bgImage from "../assets/Login-bg.jpg";
-import logo from "../assets/Pinterest.jpg";
-import { useUser } from "../context/useUser.jsx";
+import { UserData } from "../context/UserContext";
+import { PinData } from "../context/PinContext";
+import { FiZap, FiUser, FiMail, FiLock, FiArrowRight } from "react-icons/fi";
 
 const Register = () => {
-  const navigate = useNavigate();
-  const { registerUser, btnLoading } = useUser();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const { registerUser, btnLoading } = UserData();
+  const { fetchPins } = PinData();
+  const navigate = useNavigate();
 
-  const handleSubmit = async (event) => {
-    event.preventDefault();
-    await registerUser(name, email, password, navigate);
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    await registerUser(name, email, password, navigate, fetchPins);
   };
 
   return (
-    <div
-      className="min-h-screen bg-cover bg-center flex items-center justify-center"
-      style={{ backgroundImage: `url(${bgImage})` }}
-    >
-      <div className="absolute inset-0 bg-black/40"></div>
+    <div className="min-h-[calc(100vh-100px)] flex items-center justify-center px-4 py-12 relative overflow-hidden">
+      {/* Background Orbs */}
+      <div className="absolute top-1/4 right-1/3 w-80 h-80 bg-cyan-600/20 rounded-full blur-3xl pointer-events-none"></div>
 
-      <div className="relative z-10 bg-white p-8 rounded-2xl shadow-xl w-full max-w-md">
-        <div className="flex flex-col items-center mb-6">
-          <img src={logo} alt="Pinterest Logo" className="w-16 h-16 mb-3" />
-
-          <h1 className="text-3xl font-bold text-red-600">Pinterest</h1>
-
-          <p className="text-gray-500 text-sm mt-2">
-            Create an account to save ideas
+      <div className="glass-modal max-w-md w-full rounded-3xl p-8 border border-slate-700/60 shadow-2xl relative z-10">
+        <div className="text-center mb-8">
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-purple-600 via-indigo-600 to-cyan-400 flex items-center justify-center text-white mx-auto mb-3 shadow-lg shadow-purple-600/30">
+            <FiZap size={24} />
+          </div>
+          <h1 className="text-2xl font-extrabold text-white">Join MoodNest</h1>
+          <p className="text-xs text-slate-400 mt-1">
+            Create an account to start curating visual ideas
           </p>
         </div>
 
-        <form className="space-y-4" onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label htmlFor="name" className="block mb-1 text-sm text-gray-600">
-              Name
+            <label className="text-xs font-bold text-slate-300 uppercase tracking-wider block mb-1">
+              Full Name
             </label>
-
-            <input
-              id="name"
-              name="name"
-              type="text"
-              placeholder="Name"
-              autoComplete="name"
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              className="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:border-red-500"
-            />
+            <div className="relative">
+              <FiUser className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+              <input
+                type="text"
+                placeholder="Alex Morgan"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                required
+                className="common-input pl-11 text-xs"
+              />
+            </div>
           </div>
 
           <div>
-            <label htmlFor="email" className="block mb-1 text-sm text-gray-600">
-              Email
+            <label className="text-xs font-bold text-slate-300 uppercase tracking-wider block mb-1">
+              Email Address
             </label>
-
-            <input
-              id="email"
-              name="email"
-              type="email"
-              placeholder="Email"
-              autoComplete="email"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              className="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:border-red-500"
-            />
+            <div className="relative">
+              <FiMail className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+              <input
+                type="email"
+                placeholder="name@example.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                className="common-input pl-11 text-xs"
+              />
+            </div>
           </div>
 
           <div>
-            <label htmlFor="password" className="block mb-1 text-sm text-gray-600">
+            <label className="text-xs font-bold text-slate-300 uppercase tracking-wider block mb-1">
               Password
             </label>
-
-            <input
-              id="password"
-              name="password"
-              type="password"
-              placeholder="Password"
-              autoComplete="new-password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              className="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:border-red-500"
-            />
+            <div className="relative">
+              <FiLock className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+              <input
+                type="password"
+                placeholder="••••••••"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                className="common-input pl-11 text-xs"
+              />
+            </div>
           </div>
 
           <button
             type="submit"
             disabled={btnLoading}
-            className="w-full bg-red-600 text-white py-3 rounded-lg font-medium hover:bg-red-700 transition disabled:opacity-70 disabled:cursor-not-allowed"
+            className="common-btn w-full py-3 text-sm font-bold shadow-xl shadow-purple-600/30 mt-2"
           >
-            {btnLoading ? "Creating account..." : "Sign Up"}
+            {btnLoading ? "Creating Account..." : "Create Account"}{" "}
+            <FiArrowRight size={16} />
           </button>
         </form>
 
-        <p className="text-center text-gray-500 mt-5 text-sm">
-          Already have an account?
-          <Link to="/login" className="text-red-600 ml-1 cursor-pointer hover:underline">
+        <div className="mt-6 text-center text-xs text-slate-400 border-t border-slate-800 pt-4">
+          Already have an account?{" "}
+          <Link to="/login" className="text-purple-400 font-bold hover:underline">
             Log In
           </Link>
-        </p>
+        </div>
       </div>
     </div>
   );

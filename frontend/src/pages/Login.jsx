@@ -1,139 +1,87 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { FaEye, FaEyeSlash } from "react-icons/fa";
-import bgImage from "../assets/Login-bg.jpg";
-import logo from "../assets/Pinterest.jpg";
-import { useUser } from "../context/useUser.jsx";
-import { LoadingAnimation } from "../components/Loading.jsx";
+import { UserData } from "../context/UserContext";
+import { PinData } from "../context/PinContext";
+import { FiZap, FiMail, FiLock, FiArrowRight } from "react-icons/fi";
 
 const Login = () => {
-  const navigate = useNavigate();
-  const { loginUser, btnLoading } = useUser();
-
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-
-  // 👁️ password toggle
-  const [showPassword, setShowPassword] = useState(false);
-
-  // ✅ remember email
-  const [remember, setRemember] = useState(false);
-
-  // ✅ load saved email
-  useEffect(() => {
-    const savedEmail = localStorage.getItem("savedEmail");
-    if (savedEmail) {
-      setEmail(savedEmail);
-      setRemember(true);
-    }
-  }, []);
+  const { loginUser, btnLoading } = UserData();
+  const { fetchPins } = PinData();
+  const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    await loginUser(email, password, navigate);
-
-    // ✅ store/remove email
-    if (remember) {
-      localStorage.setItem("savedEmail", email);
-    } else {
-      localStorage.removeItem("savedEmail");
-    }
+    await loginUser(email, password, navigate, fetchPins);
   };
 
-  return btnLoading ? (
-    <LoadingAnimation />
-  ) : (
-    <div
-      className="min-h-screen flex items-center justify-center bg-cover bg-center relative"
-      style={{ backgroundImage: `url(${bgImage})` }}
-    >
-      {/* DARK OVERLAY */}
-      <div className="absolute inset-0 bg-black/50"></div>
+  return (
+    <div className="min-h-[calc(100vh-100px)] flex items-center justify-center px-4 py-12 relative overflow-hidden">
+      {/* Background Orbs */}
+      <div className="absolute top-1/4 left-1/3 w-80 h-80 bg-purple-600/20 rounded-full blur-3xl pointer-events-none"></div>
 
-      {/* LOGIN BOX */}
-      <div className="relative z-10 w-full max-w-md bg-white/95 backdrop-blur-md rounded-2xl shadow-2xl p-8">
-
-        {/* LOGO */}
-        <div className="flex flex-col items-center mb-6">
-          <img
-            src={logo}
-            alt="Pinterest Logo"
-            className="w-16 h-16 rounded-xl object-cover mb-3"
-          />
-
-          <h1 className="text-3xl font-bold text-red-600">Pinterest Clone</h1>
-          <p className="text-gray-500 text-sm mt-1">
-            Discover ideas worth saving
+      <div className="glass-modal max-w-md w-full rounded-3xl p-8 border border-slate-700/60 shadow-2xl relative z-10">
+        <div className="text-center mb-8">
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-purple-600 via-indigo-600 to-cyan-400 flex items-center justify-center text-white mx-auto mb-3 shadow-lg shadow-purple-600/30">
+            <FiZap size={24} />
+          </div>
+          <h1 className="text-2xl font-extrabold text-white">Welcome Back</h1>
+          <p className="text-xs text-slate-400 mt-1">
+            Log in to access your MoodNest collections
           </p>
         </div>
 
-        {/* FORM */}
         <form onSubmit={handleSubmit} className="space-y-4">
-
-          {/* EMAIL */}
           <div>
-            <label className="text-sm text-gray-600">Email</label>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="Enter email"
-              className="w-full mt-1 p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-red-400"
-            />
-
-            {/* ✅ REMEMBER EMAIL CHECKBOX */}
-            <div className="flex items-center gap-2 text-sm mt-2">
+            <label className="text-xs font-bold text-slate-300 uppercase tracking-wider block mb-1">
+              Email Address
+            </label>
+            <div className="relative">
+              <FiMail className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
               <input
-                type="checkbox"
-                checked={remember}
-                onChange={(e) => setRemember(e.target.checked)}
+                type="email"
+                placeholder="name@example.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                className="common-input pl-11 text-xs"
               />
-              <label className="text-gray-600">Remember my email</label>
             </div>
           </div>
 
-          {/* PASSWORD */}
           <div>
-            <label className="text-sm text-gray-600">Password</label>
-
-            <div className="relative mt-1">
+            <label className="text-xs font-bold text-slate-300 uppercase tracking-wider block mb-1">
+              Password
+            </label>
+            <div className="relative">
+              <FiLock className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
               <input
-                type={showPassword ? "text" : "password"}
+                type="password"
+                placeholder="••••••••"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter password"
-                className="w-full p-3 pr-10 border rounded-lg focus:outline-none focus:ring-2 focus:ring-red-400"
+                required
+                className="common-input pl-11 text-xs"
               />
-
-              {/* EYE ICON */}
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
-              >
-                {showPassword ? <FaEyeSlash /> : <FaEye />}
-              </button>
             </div>
           </div>
 
-          {/* LOGIN BUTTON */}
           <button
             type="submit"
             disabled={btnLoading}
-            className="w-full bg-red-600 text-white py-3 rounded-lg font-medium hover:bg-red-700 transition disabled:opacity-70"
+            className="common-btn w-full py-3 text-sm font-bold shadow-xl shadow-purple-600/30 mt-2"
           >
-            {btnLoading ? "Logging in..." : "Log In"}
+            {btnLoading ? "Logging in..." : "Log In"} <FiArrowRight size={16} />
           </button>
         </form>
 
-        {/* SIGNUP */}
-        <p className="text-center text-sm text-gray-500 mt-5">
-          Don’t have an account?
-          <Link to="/register" className="text-red-600 ml-1 hover:underline">
+        <div className="mt-6 text-center text-xs text-slate-400 border-t border-slate-800 pt-4">
+          Don't have an account?{" "}
+          <Link to="/register" className="text-purple-400 font-bold hover:underline">
             Sign Up
           </Link>
-        </p>
-
+        </div>
       </div>
     </div>
   );

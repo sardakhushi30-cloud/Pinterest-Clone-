@@ -1,4 +1,6 @@
 import express from "express";
+import http from "http";
+import { Server } from "socket.io";
 import dotenv from "dotenv";
 import connectDb from "./database/db.js";
 import cookieParser from "cookie-parser";
@@ -14,20 +16,71 @@ cloudinary.v2.config({
 });
 
 const app = express();
+const server = http.createServer(app);
 
-const port = process.env.PORT;
+const io = new Server(server, {
+  cors: {
+    origin: "*",
+    methods: ["GET", "POST", "PUT", "DELETE"],
+  },
+});
 
-//using middlewares
+// Store connected users online: { userId: socketId }
+const userSocketMap = {};
+
+export const getReceiverSocketId = (receiverId) => {
+  return userSocketMap[receiverId];
+};
+
+io.on("connection", (socket) => {
+  const userId = socket.handshake.query.userId;
+  if (userId && userId !== "undefined") {
+    userSocketMap[userId] = socket.id;
+  }
+
+  // Broadcast online users
+  io.emit("getOnlineUsers", Object.keys(userSocketMap));
+
+  socket.on("typing", ({ conversationId, receiverId, userName }) => {
+    const receiverSocketId = getReceiverSocketId(receiverId);
+    if (receiverSocketId) {
+      io.to(receiverSocketId).emit("userTyping", { conversationId, userName });
+    }
+  });
+
+  socket.on("stopTyping", ({ conversationId, receiverId }) => {
+    const receiverSocketId = getReceiverSocketId(receiverId);
+    if (receiverSocketId) {
+      io.to(receiverSocketId).emit("userStoppedTyping", { conversationId });
+    }
+  });
+
+  socket.on("disconnect", () => {
+    if (userId) {
+      delete userSocketMap[userId];
+    }
+    io.emit("getOnlineUsers", Object.keys(userSocketMap));
+  });
+});
+
+export { io };
+
+const port = process.env.PORT || 5000;
+
 app.use(express.json());
 app.use(cookieParser());
 
-// importing routes
 import userRoutes from "./routes/userRoutes.js";
 import pinRoutes from "./routes/pinRoutes.js";
+import boardRoutes from "./routes/boardRoutes.js";
+import chatRoutes from "./routes/chatRoutes.js";
+import notificationRoutes from "./routes/notificationRoutes.js";
 
-// using routes
 app.use("/api/user", userRoutes);
 app.use("/api/pin", pinRoutes);
+app.use("/api/board", boardRoutes);
+app.use("/api/chat", chatRoutes);
+app.use("/api/notification", notificationRoutes);
 
 const __dirname = path.resolve();
 
@@ -41,8 +94,8 @@ const startServer = async () => {
   try {
     await connectDb();
 
-    app.listen(port || 5000, () => {
-      console.log(`Server is running on http://localhost:${port || 5000}`);
+    server.listen(port, () => {
+      console.log(`🚀 MoodNest Server running on http://localhost:${port}`);
     });
   } catch (error) {
     console.error("Failed to connect to MongoDB:", error);

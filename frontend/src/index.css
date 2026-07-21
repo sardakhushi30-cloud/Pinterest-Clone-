@@ -1,71 +1,191 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 
-@keyframes float {
-  0% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-10px);
-  }
-  100% {
-    transform: translateY(0px);
-  }
+:root {
+  font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  color-scheme: dark;
 }
 
-@keyframes zoomBg {
-  0% {
-    transform: scale(1);
-  }
-  100% {
-    transform: scale(1.1);
-  }
+body {
+  margin: 0;
+  padding: 0;
+  background-color: #0f1117;
+  color: #e2e8f0;
+  overflow-x: hidden;
+  min-height: 100vh;
 }
 
-.float-card {
-  animation: float 4s ease-in-out infinite;
+/* Elegant Soft Card & Modal System */
+.glass-card {
+  background: #161922;
+  border: 1px solid #232734;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
 }
 
-.zoom-bg {
-  animation: zoomBg 20s ease-in-out infinite alternate;
+.glass-card-hover {
+  transition: all 0.25s ease-in-out;
 }
 
-/* Custom CSS Styles for Pinterest Clone buttons & inputs */
+.glass-card-hover:hover {
+  transform: translateY(-3px);
+  border-color: #3b4254;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+}
+
+.glass-nav {
+  background: rgba(15, 17, 23, 0.95);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid #232734;
+}
+
+.glass-modal {
+  background: #161922;
+  border: 1px solid #2d3345;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+}
+
+.gradient-text {
+  color: #f8fafc;
+  font-weight: 800;
+}
+
+.gradient-bg {
+  background: #6366f1;
+}
+
 .common-input {
   width: 100%;
-  padding: 0.75rem 1rem;
-  border: 2px solid #e2e8f0;
-  border-radius: 1rem;
+  padding: 0.7rem 1.1rem;
+  border: 1px solid #2d3345;
+  border-radius: 0.75rem;
   outline: none;
-  font-size: 0.95rem;
-  transition: all 0.2s ease-in-out;
-  background-color: #f8fafc;
+  font-size: 0.9rem;
+  transition: all 0.2s ease;
+  background-color: #1a1e29;
+  color: #f8fafc;
 }
 
 .common-input:focus {
-  border-color: #ef4444;
-  background-color: #ffffff;
-  box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.15);
+  border-color: #6366f1;
+  background-color: #1e2330;
 }
 
 .common-btn {
-  background-color: #e60023; /* Pinterest Red */
-  color: white;
+  background: #6366f1;
+  color: #ffffff;
   font-weight: 600;
-  padding: 0.75rem 1.5rem;
-  border-radius: 9999px;
-  transition: all 0.2s ease-in-out;
+  padding: 0.65rem 1.35rem;
+  border-radius: 0.75rem;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  border: none;
+  box-shadow: 0 2px 8px rgba(99, 102, 241, 0.25);
+}
+
+.common-btn:hover {
+  background: #4f46e5;
+  transform: translateY(-1px);
+}
+
+.common-btn:active {
+  transform: translateY(0);
+}
+
+.secondary-btn {
+  background: #232734;
+  color: #e2e8f0;
+  font-weight: 600;
+  padding: 0.65rem 1.35rem;
+  border-radius: 0.75rem;
+  transition: all 0.2s ease;
+  border: 1px solid #2d3345;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  border: none;
 }
 
-.common-btn:hover {
-  background-color: #ad081b;
-  transform: scale(1.02);
+.secondary-btn:hover {
+  background: #2d3345;
+  color: #ffffff;
 }
 
-.common-btn:active {
-  transform: scale(0.98);
+/* Skeleton Loader */
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.02) 25%,
+    rgba(255, 255, 255, 0.06) 37%,
+    rgba(255, 255, 255, 0.02) 63%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+/* Masonry Grid */
+.masonry-grid {
+  columns: 1 200px;
+  column-gap: 1.25rem;
+}
+
+@media (min-width: 640px) {
+  .masonry-grid {
+    columns: 2;
+  }
+}
+
+@media (min-width: 768px) {
+  .masonry-grid {
+    columns: 3;
+  }
+}
+
+@media (min-width: 1024px) {
+  .masonry-grid {
+    columns: 4;
+  }
+}
+
+@media (min-width: 1280px) {
+  .masonry-grid {
+    columns: 5;
+  }
+}
+
+.masonry-item {
+  break-inside: avoid;
+  margin-bottom: 1.25rem;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0f1117;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #232734;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #3b4254;
 }
