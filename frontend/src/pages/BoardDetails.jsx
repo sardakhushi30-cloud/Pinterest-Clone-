@@ -43,44 +43,45 @@ const BoardDetails = () => {
   };
 
   if (loading) return <Loading />;
-  if (!board) return <div className="text-center py-20 text-slate-400">Board not found</div>;
+  if (!board) return <div className="text-center py-20 text-slate-400 glass-card max-w-md mx-auto my-12 rounded-3xl p-8 border border-white/10">Board not found</div>;
 
   const isOwner = currentUser?._id === board.owner?._id;
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      {/* Back Button (placement preserved) */}
       <button
         onClick={() => navigate(-1)}
-        className="mb-6 secondary-btn text-xs py-2 px-4 flex items-center gap-2"
+        className="mb-6 secondary-btn text-xs py-2 px-4 flex items-center gap-2 font-bold cursor-pointer hover:-translate-x-1 transition-transform"
       >
         <FiArrowLeft /> Back
       </button>
 
-      {/* Board Header */}
-      <div className="glass-card rounded-3xl p-8 border border-slate-800 mb-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+      {/* Board Header (placement preserved) */}
+      <div className="glass-card rounded-3xl p-6 sm:p-8 border border-white/10 mb-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 shadow-2xl backdrop-blur-2xl">
         <div>
-          <div className="flex items-center gap-3 mb-2">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-purple-600 to-cyan-500 flex items-center justify-center text-white">
-              <FiFolder size={20} />
+          <div className="flex items-center gap-3 mb-2 flex-wrap">
+            <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-purple-600 to-pink-500 flex items-center justify-center text-white shadow-lg shadow-purple-600/30">
+              <FiFolder size={22} />
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-white">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
               {board.name}
             </h1>
             {board.isPrivate && (
-              <span className="px-2.5 py-1 rounded-full bg-slate-800 text-slate-400 text-xs flex items-center gap-1 border border-slate-700">
+              <span className="px-3 py-1 rounded-full bg-white/[0.06] text-slate-300 text-xs flex items-center gap-1.5 border border-white/10 font-bold">
                 <FiLock size={12} /> Private
               </span>
             )}
           </div>
-          <p className="text-slate-400 text-xs">
-            {board.description || "Personal moodboard collection."} • {board.pins?.length || 0} Saved Items
+          <p className="text-slate-400 text-xs sm:text-sm">
+            {board.description || "Personal moodboard collection."} • <span className="text-purple-400 font-bold">{board.pins?.length || 0}</span> Saved Items
           </p>
         </div>
 
         {isOwner && (
           <button
             onClick={handleDeleteBoard}
-            className="secondary-btn text-xs py-2 px-4 text-red-400 hover:bg-red-500/10 hover:border-red-500/30 flex items-center gap-2"
+            className="secondary-btn text-xs py-2 px-4 text-red-400 hover:bg-red-500/15 hover:border-red-500/40 flex items-center gap-2 font-bold cursor-pointer"
           >
             <FiTrash2 size={14} /> Delete Board
           </button>
@@ -100,11 +101,13 @@ const BoardDetails = () => {
           ))}
         </div>
       ) : (
-        <div className="text-center py-20 glass-card rounded-3xl p-8 max-w-md mx-auto border border-slate-800">
-          <FiZap className="text-3xl text-purple-400 mx-auto mb-3" />
-          <h3 className="font-bold text-white text-lg mb-1">Board is Empty</h3>
-          <p className="text-slate-400 text-xs">
-            Save pins into "{board.name}" while browsing the feed!
+        <div className="text-center py-20 glass-card rounded-3xl p-8 max-w-md mx-auto border border-white/10 shadow-2xl">
+          <div className="w-14 h-14 rounded-2xl bg-purple-600/20 text-purple-400 flex items-center justify-center mx-auto mb-4">
+            <FiZap size={24} />
+          </div>
+          <h3 className="font-extrabold text-white text-lg mb-1">Board is Empty</h3>
+          <p className="text-slate-400 text-xs leading-relaxed">
+            Save pins into "{board.name}" while browsing the home or explore feeds!
           </p>
         </div>
       )}

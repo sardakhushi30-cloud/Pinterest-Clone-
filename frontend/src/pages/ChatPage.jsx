@@ -7,9 +7,7 @@ import {
   FiSend,
   FiSearch,
   FiMessageSquare,
-  FiUser,
-  FiCircle,
-  FiCheck,
+  FiArrowLeft,
 } from "react-icons/fi";
 import toast from "react-hot-toast";
 
@@ -64,7 +62,7 @@ const ChatPage = () => {
       fetchConversations();
     });
 
-    socket.on("userTyping", ({ conversationId, userName }) => {
+    socket.on("userTyping", ({ conversationId }) => {
       if (activeConversation && conversationId === activeConversation._id) {
         setOtherUserTyping(true);
       }
@@ -199,30 +197,32 @@ const ChatPage = () => {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-      <div className="glass-card rounded-3xl border border-slate-800 shadow-2xl h-[calc(100vh-140px)] flex overflow-hidden">
+      <div className="glass-card rounded-3xl border border-white/10 shadow-2xl h-[calc(100vh-140px)] flex overflow-hidden backdrop-blur-2xl">
         
         {/* Sidebar Conversations */}
-        <div className="w-full md:w-80 lg:w-96 border-r border-slate-800 flex flex-col bg-slate-950/40">
+        <div className={`w-full md:w-80 lg:w-96 border-r border-white/[0.08] flex flex-col bg-slate-950/40 ${activeConversation ? "hidden md:flex" : "flex"}`}>
           
           {/* Search Bar Header */}
-          <div className="p-4 border-b border-slate-800">
-            <h2 className="text-lg font-extrabold text-white mb-3 flex items-center gap-2">
+          <div className="p-4 border-b border-white/[0.08]">
+            <h2 className="text-lg font-extrabold text-white mb-3.5 flex items-center gap-2">
               <FiMessageSquare className="text-purple-400" /> Messages
             </h2>
-            <div className="relative">
-              <FiSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={15} />
+            <div className="relative flex items-center">
+              <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none z-10 flex items-center">
+                <FiSearch size={15} />
+              </span>
               <input
                 type="text"
                 placeholder="Search people to message..."
                 value={searchQuery}
                 onChange={(e) => handleUserSearch(e.target.value)}
-                className="common-input py-2 pl-10 text-xs rounded-full bg-slate-900/80"
+                className="common-input has-icon-left py-2 text-xs rounded-full bg-slate-900/80 border-white/10"
               />
             </div>
           </div>
 
           {/* Search Results list or Conversations list */}
-          <div className="flex-1 overflow-y-auto p-2 space-y-1">
+          <div className="flex-1 overflow-y-auto p-2.5 space-y-1">
             {searchQuery.trim() ? (
               searchResults.length > 0 ? (
                 searchResults.map((u) => (
@@ -233,18 +233,18 @@ const ChatPage = () => {
                       setSearchResults([]);
                       startDirectChat(u._id);
                     }}
-                    className="w-full p-3 rounded-2xl flex items-center gap-3 hover:bg-slate-800/60 transition text-left"
+                    className="w-full p-3 rounded-2xl flex items-center gap-3 hover:bg-white/[0.06] transition text-left cursor-pointer"
                   >
                     {u.userPic?.url ? (
-                      <img src={u.userPic.url} alt={u.name} className="w-10 h-10 rounded-full object-cover ring-1 ring-purple-500/40" />
+                      <img src={u.userPic.url} alt={u.name} className="w-10 h-10 rounded-full object-cover ring-2 ring-purple-500/40 shrink-0" />
                     ) : (
-                      <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-purple-600 to-indigo-600 flex items-center justify-center font-bold text-white text-xs">
+                      <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-purple-600 to-indigo-600 flex items-center justify-center font-bold text-white text-xs shrink-0 shadow">
                         {u.name?.charAt(0)}
                       </div>
                     )}
-                    <div>
-                      <p className="text-xs font-bold text-white">{u.name}</p>
-                      <p className="text-[11px] text-slate-400">{u.email}</p>
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-white truncate">{u.name}</p>
+                      <p className="text-[11px] text-slate-400 truncate">{u.email}</p>
                     </div>
                   </button>
                 ))
@@ -252,8 +252,8 @@ const ChatPage = () => {
                 <p className="text-xs text-slate-500 p-4 text-center">No users found</p>
               )
             ) : conversations.length === 0 ? (
-              <p className="text-xs text-slate-500 p-8 text-center">
-                No conversations yet. Search users above to start chatting!
+              <p className="text-xs text-slate-400 p-8 text-center leading-relaxed">
+                No conversations yet. Search creators above to start chatting!
               </p>
             ) : (
               conversations.map((conv) => {
@@ -264,26 +264,26 @@ const ChatPage = () => {
                   <button
                     key={conv._id}
                     onClick={() => setActiveConversation(conv)}
-                    className={`w-full p-3 rounded-2xl flex items-center gap-3 transition text-left ${
+                    className={`w-full p-3 rounded-2xl flex items-center gap-3 transition text-left cursor-pointer ${
                       isActive
-                        ? "bg-purple-600/20 border border-purple-500/40"
-                        : "hover:bg-slate-800/40 border border-transparent"
+                        ? "bg-purple-600/20 border border-purple-500/40 shadow-sm"
+                        : "hover:bg-white/[0.04] border border-transparent"
                     }`}
                   >
-                    <div className="relative">
+                    <div className="relative shrink-0">
                       {conv.otherUser?.userPic?.url ? (
                         <img
                           src={conv.otherUser.userPic.url}
                           alt={conv.otherUser.name}
-                          className="w-11 h-11 rounded-full object-cover ring-1 ring-purple-500/40"
+                          className="w-11 h-11 rounded-full object-cover ring-2 ring-purple-500/30"
                         />
                       ) : (
-                        <div className="w-11 h-11 rounded-full bg-gradient-to-tr from-purple-600 to-indigo-600 flex items-center justify-center font-bold text-white text-sm">
+                        <div className="w-11 h-11 rounded-full bg-gradient-to-tr from-purple-600 to-pink-500 flex items-center justify-center font-bold text-white text-sm shadow">
                           {conv.otherUser?.name?.charAt(0) || "U"}
                         </div>
                       )}
                       {isOnline && (
-                        <span className="absolute bottom-0 right-0 w-3.5 h-3.5 bg-emerald-500 rounded-full ring-2 ring-slate-950"></span>
+                        <span className="absolute bottom-0 right-0 w-3.5 h-3.5 bg-emerald-400 rounded-full ring-2 ring-[#0b0f19]"></span>
                       )}
                     </div>
 
@@ -293,7 +293,7 @@ const ChatPage = () => {
                           {conv.otherUser?.name || "User"}
                         </h4>
                         {conv.updatedAt && (
-                          <span className="text-[10px] text-slate-400">
+                          <span className="text-[10px] text-slate-400 shrink-0 ml-1">
                             {new Date(conv.updatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                           </span>
                         )}
@@ -304,7 +304,7 @@ const ChatPage = () => {
                     </div>
 
                     {conv.unreadCount > 0 && (
-                      <span className="px-2 py-0.5 text-[10px] font-bold bg-purple-600 text-white rounded-full">
+                      <span className="px-2 py-0.5 text-[10px] font-bold bg-purple-600 text-white rounded-full shrink-0">
                         {conv.unreadCount}
                       </span>
                     )}
@@ -317,11 +317,17 @@ const ChatPage = () => {
 
         {/* Active Chat Area */}
         {activeConversation ? (
-          <div className="flex-1 flex flex-col bg-slate-900/30">
+          <div className={`flex-1 flex flex-col bg-slate-900/20 ${!activeConversation ? "hidden md:flex" : "flex"}`}>
             {/* Active User Header */}
-            <div className="p-4 border-b border-slate-800 flex items-center justify-between bg-slate-950/60">
+            <div className="p-3.5 sm:p-4 border-b border-white/[0.08] flex items-center justify-between bg-slate-950/60 backdrop-blur-md">
               <div className="flex items-center gap-3">
-                <div className="relative">
+                <button
+                  onClick={() => setActiveConversation(null)}
+                  className="md:hidden p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-white/[0.08] cursor-pointer mr-1"
+                >
+                  <FiArrowLeft size={18} />
+                </button>
+                <div className="relative shrink-0">
                   {activeConversation.otherUser?.userPic?.url ? (
                     <img
                       src={activeConversation.otherUser.userPic.url}
@@ -329,12 +335,12 @@ const ChatPage = () => {
                       className="w-10 h-10 rounded-full object-cover ring-2 ring-purple-500/40"
                     />
                   ) : (
-                    <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-purple-600 to-indigo-600 flex items-center justify-center font-bold text-white text-sm">
+                    <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-purple-600 to-indigo-600 flex items-center justify-center font-bold text-white text-sm shadow">
                       {activeConversation.otherUser?.name?.charAt(0)}
                     </div>
                   )}
                   {onlineUsers.includes(activeConversation.otherUser?._id) && (
-                    <span className="absolute bottom-0 right-0 w-3 h-3 bg-emerald-500 rounded-full ring-2 ring-slate-950"></span>
+                    <span className="absolute bottom-0 right-0 w-3 h-3 bg-emerald-400 rounded-full ring-2 ring-[#0b0f19]"></span>
                   )}
                 </div>
                 <div>
@@ -363,10 +369,10 @@ const ChatPage = () => {
                     }`}
                   >
                     <div
-                      className={`max-w-xs sm:max-w-md px-4 py-2.5 rounded-2xl text-xs leading-relaxed ${
+                      className={`max-w-xs sm:max-w-md px-4 py-2.5 rounded-2xl text-xs sm:text-sm leading-relaxed shadow-md ${
                         isSentByMe
-                          ? "bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-br-none shadow-md shadow-purple-600/20"
-                          : "bg-slate-800 text-slate-200 border border-slate-700/60 rounded-bl-none"
+                          ? "bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-br-xs shadow-purple-600/20"
+                          : "bg-slate-800/90 text-slate-100 border border-white/10 rounded-bl-xs"
                       }`}
                     >
                       {msg.text}
@@ -379,38 +385,45 @@ const ChatPage = () => {
               })}
 
               {otherUserTyping && (
-                <div className="flex items-center gap-2 text-xs text-purple-400 italic bg-purple-950/40 p-2.5 rounded-2xl max-w-xs border border-purple-500/20 animate-pulse">
-                  <span>Typing...</span>
+                <div className="flex items-center gap-2 text-xs text-purple-300 bg-purple-950/40 px-3.5 py-2 rounded-2xl max-w-[130px] border border-purple-500/20 shadow-sm">
+                  <span className="text-[11px] font-semibold">Typing</span>
+                  <div className="flex items-center gap-1 pt-0.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-purple-400 typing-dot-1"></span>
+                    <span className="w-1.5 h-1.5 rounded-full bg-purple-400 typing-dot-2"></span>
+                    <span className="w-1.5 h-1.5 rounded-full bg-purple-400 typing-dot-3"></span>
+                  </div>
                 </div>
               )}
               <div ref={messagesEndRef} />
             </div>
 
-            {/* Send Input Form */}
-            <form onSubmit={handleSendMessage} className="p-3 border-t border-slate-800 bg-slate-950/80 flex gap-2">
+            {/* Send Input Form (placement preserved) */}
+            <form onSubmit={handleSendMessage} className="p-3 sm:p-3.5 border-t border-white/[0.08] bg-slate-950/80 flex gap-2">
               <input
                 type="text"
                 placeholder="Write a message..."
                 value={newMessageText}
                 onChange={handleInputChange}
-                className="common-input py-2.5 text-xs"
+                className="common-input py-2.5 text-xs sm:text-sm"
               />
               <button
                 type="submit"
-                className="common-btn py-2.5 px-5 text-xs font-bold shrink-0"
+                className="common-btn py-2.5 px-5 text-xs font-bold shrink-0 shadow-lg shadow-purple-600/30 cursor-pointer"
               >
                 <FiSend size={15} />
               </button>
             </form>
           </div>
         ) : (
-          <div className="flex-1 flex flex-col items-center justify-center p-8 text-center text-slate-500">
-            <FiMessageSquare size={48} className="text-slate-700 mb-3" />
-            <h3 className="text-lg font-bold text-slate-300 mb-1">
+          <div className="flex-1 hidden md:flex flex-col items-center justify-center p-8 text-center text-slate-500">
+            <div className="w-16 h-16 rounded-2xl bg-white/[0.04] flex items-center justify-center mb-4 text-slate-400 border border-white/10">
+              <FiMessageSquare size={32} />
+            </div>
+            <h3 className="text-lg font-bold text-slate-200 mb-1">
               Select a conversation
             </h3>
-            <p className="text-xs max-w-xs">
-              Choose a contact from the sidebar or search a creator to start messaging.
+            <p className="text-xs text-slate-400 max-w-xs leading-relaxed">
+              Choose a contact from the sidebar or search a creator above to start chatting in real-time.
             </p>
           </div>
         )}
